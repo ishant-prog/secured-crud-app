@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Employees</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="topbar">
+            <h1>Employees</h1>
+            <div>
+                <span>Hello, <b sec:authentication="name">user</b>
+                    (<span sec:authentication="principal.authorities">ROLE</span>)</span>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-grey btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <a class="btn" th:href="@{/employees/new}">+ Add Employee</a>
+
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Salary</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="emp : ${employees}">
+                <td th:text="${emp.id}"></td>
+                <td th:text="${emp.name}"></td>
+                <td th:text="${emp.email}"></td>
+                <td th:text="${emp.department}"></td>
+                <td th:text="${#numbers.formatDecimal(emp.salary, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td class="actions">
+                    <a class="btn btn-edit btn-sm" th:href="@{/employees/edit/{id}(id=${emp.id})}">Edit</a>
+                    <!-- Delete button is visible to ADMIN only -->
+                    <form sec:authorize="hasRole('ADMIN')"
+                          th:action="@{/employees/delete/{id}(id=${emp.id})}" method="post"
+                          onsubmit="return confirm('Delete this employee?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(employees)}">
+                <td colspan="6" class="muted">No employees yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
